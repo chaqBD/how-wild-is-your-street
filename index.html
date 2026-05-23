@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How Wild Is Your Street? | Community Ecology Survey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --forest: #1c3a22;
+    --forest-mid: #2e5c36;
+    --forest-light: #4a8a56;
+    --moss: #6aaa74;
+    --sage: #a8c9a0;
+    --sage-pale: #d4e9cf;
+    --cream: #f7f4ec;
+    --cream-dark: #eee8d8;
+    --amber: #c97d2a;
+    --amber-light: #e8a84e;
+    --soil: #6b4226;
+    --text: #1a2a1c;
+    --text-mid: #3d5c42;
+    --text-muted: #7a9a7e;
+    --white: #ffffff;
+    --card-shadow: 0 4px 32px rgba(28,58,34,0.10);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── BACKGROUND PATTERN ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 15% 20%, rgba(106,170,116,0.08) 0%, transparent 50%),
+      radial-gradient(circle at 85% 80%, rgba(46,92,54,0.07) 0%, transparent 50%),
+      radial-gradient(circle at 50% 50%, rgba(168,201,160,0.04) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 2rem 1rem 4rem; }
+
+  /* ── PROGRESS BAR ── */
+  .progress-wrap {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: rgba(28,58,34,0.12);
+    z-index: 100;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--forest-mid), var(--moss));
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+    border-radius: 0 2px 2px 0;
+  }
+
+  /* ── HEADER ── */
+  .site-header {
+    width: 100%;
+    max-width: 720px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 0 2rem;
+  }
+  .logo-mark {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Lora', serif;
+    font-size: 14px;
+    color: var(--text-mid);
+    text-decoration: none;
+  }
+  .logo-circle {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: var(--forest);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .step-counter {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 300;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── SCREENS ── */
+  .screen { width: 100%; max-width: 660px; animation: fadeUp 0.5s ease both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── WELCOME ── */
+  .welcome-art {
+    width: 100%;
+    height: 200px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 2rem;
+    overflow: hidden;
+  }
+  .street-scene {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  .welcome-card {
+    background: var(--white);
+    border-radius: 24px;
+    padding: 2.5rem 3rem;
+    box-shadow: var(--card-shadow);
+    border: 1px solid rgba(106,170,116,0.2);
+  }
+  .welcome-eyebrow {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--forest-light);
+    margin-bottom: 0.75rem;
+  }
+  .welcome-title {
+    font-family: 'Lora', serif;
+    font-size: clamp(2rem, 5vw, 2.8rem);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--forest);
+    margin-bottom: 1rem;
+  }
+  .welcome-title em { font-style: italic; color: var(--forest-light); }
+  .welcome-body {
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--text-mid);
+    margin-bottom: 2rem;
+    font-weight: 300;
+  }
+  .meta-chips {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+  }
+  .chip {
+    background: var(--sage-pale);
+    color: var(--forest-mid);
+    font-size: 13px;
+    padding: 5px 14px;
+    border-radius: 100px;
+    font-weight: 400;
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--forest);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    padding: 14px 28px;
+    border-radius: 100px;
+    border: none;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+    text-decoration: none;
+  }
+  .btn-primary:hover { background: var(--forest-mid); transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-arrow { font-size: 18px; transition: transform 0.2s; }
+  .btn-primary:hover .btn-arrow { transform: translateX(4px); }
+
+  /* ── QUESTION CARD ── */
+  .question-card {
+    background: var(--white);
+    border-radius: 24px;
+    padding: 2.5rem 3rem;
+    box-shadow: var(--card-shadow);
+    border: 1px solid rgba(106,170,116,0.15);
+    margin-bottom: 1.5rem;
+  }
+  .q-number {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--forest-light);
+    margin-bottom: 0.5rem;
+  }
+  .q-icon {
+    font-size: 2.2rem;
+    margin-bottom: 1rem;
+    display: block;
+    line-height: 1;
+  }
+  .q-text {
+    font-family: 'Lora', serif;
+    font-size: clamp(1.1rem, 2.5vw, 1.35rem);
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--forest);
+    margin-bottom: 0.5rem;
+  }
+  .q-purpose {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 2rem;
+    font-style: italic;
+  }
+
+  /* ── SLIDER ── */
+  .slider-wrap { margin-bottom: 2rem; }
+  .slider-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+  .slider-options {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 1.5rem;
+  }
+  .score-btn {
+    flex: 1;
+    aspect-ratio: 1;
+    border-radius: 12px;
+    border: 2px solid var(--sage-pale);
+    background: var(--cream);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    transition: all 0.18s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .score-btn .score-num { font-size: 1.2rem; font-weight: 600; line-height: 1; }
+  .score-btn .score-label { font-size: 10px; font-weight: 400; line-height: 1.2; text-align: center; }
+  .score-btn:hover { border-color: var(--moss); background: var(--sage-pale); color: var(--forest-mid); transform: translateY(-2px); }
+  .score-btn.selected {
+    border-color: var(--forest);
+    background: var(--forest);
+    color: var(--white);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(28,58,34,0.25);
+  }
+  .score-btn.selected .score-label { color: rgba(255,255,255,0.75); }
+
+  /* ── RUNNING SCORE ── */
+  .running-score {
+    background: var(--sage-pale);
+    border-radius: 14px;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+  }
+  .rs-label { font-size: 13px; color: var(--text-mid); }
+  .rs-val { font-family: 'Lora', serif; font-size: 1.4rem; font-weight: 700; color: var(--forest); }
+
+  /* ── NAV BUTTONS ── */
+  .q-nav {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .btn-back {
+    background: transparent;
+    border: 1.5px solid var(--sage-pale);
+    color: var(--text-mid);
+    font-size: 14px;
+    padding: 11px 20px;
+    border-radius: 100px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.18s;
+  }
+  .btn-back:hover { border-color: var(--moss); color: var(--forest); }
+  .btn-next {
+    flex: 1;
+    background: var(--forest-mid);
+    color: var(--white);
+    font-size: 15px;
+    font-weight: 500;
+    padding: 13px 24px;
+    border-radius: 100px;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.18s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-next:hover { background: var(--forest); transform: translateY(-1px); }
+  .btn-next:disabled { background: var(--sage); cursor: not-allowed; transform: none; opacity: 0.7; }
+
+  /* ── RESULTS ── */
+  .result-hero {
+    background: var(--white);
+    border-radius: 24px;
+    padding: 3rem 3rem 2rem;
+    box-shadow: var(--card-shadow);
+    border: 1px solid rgba(106,170,116,0.2);
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+  .result-badge {
+    display: inline-block;
+    padding: 6px 20px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    margin-bottom: 1.5rem;
+    background: var(--sage-pale);
+    color: var(--forest-mid);
+  }
+  .score-ring-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+    position: relative;
+  }
+  .score-ring-wrap svg { transform: rotate(-90deg); }
+  .score-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .score-big {
+    font-family: 'Lora', serif;
+    font-size: 3.5rem;
+    font-weight: 700;
+    color: var(--forest);
+    line-height: 1;
+  }
+  .score-denom {
+    font-size: 14px;
+    color: var(--text-muted);
+    font-weight: 300;
+  }
+  .result-rating {
+    font-family: 'Lora', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--forest);
+    margin-bottom: 0.5rem;
+  }
+  .result-sub {
+    font-size: 15px;
+    color: var(--text-mid);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  /* ── TIPS GRID ── */
+  .tips-card {
+    background: var(--white);
+    border-radius: 24px;
+    padding: 2rem 2.5rem;
+    box-shadow: var(--card-shadow);
+    border: 1px solid rgba(106,170,116,0.15);
+    margin-bottom: 1.5rem;
+  }
+  .tips-title {
+    font-family: 'Lora', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--forest);
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+  }
+  .tip-item {
+    background: var(--cream);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    border: 1px solid rgba(106,170,116,0.15);
+    transition: all 0.18s;
+  }
+  .tip-item:hover { background: var(--sage-pale); transform: translateY(-2px); }
+  .tip-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 1px; }
+  .tip-text { font-size: 14px; line-height: 1.5; color: var(--text-mid); }
+
+  /* ── SCORE BREAKDOWN ── */
+  .breakdown-card {
+    background: var(--white);
+    border-radius: 24px;
+    padding: 2rem 2.5rem;
+    box-shadow: var(--card-shadow);
+    border: 1px solid rgba(106,170,116,0.15);
+    margin-bottom: 1.5rem;
+  }
+  .breakdown-title {
+    font-family: 'Lora', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--forest);
+    margin-bottom: 1.25rem;
+  }
+  .breakdown-row {
+    margin-bottom: 12px;
+  }
+  .breakdown-label {
+    font-size: 13px;
+    color: var(--text-mid);
+    margin-bottom: 5px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .breakdown-bar-bg {
+    height: 8px;
+    background: var(--cream-dark);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+  .breakdown-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--moss), var(--forest-light));
+    border-radius: 100px;
+    transition: width 1s cubic-bezier(.4,0,.2,1) 0.3s;
+  }
+
+  /* ── BES BANNER ── */
+  .bes-banner {
+    background: var(--forest);
+    border-radius: 20px;
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .bes-text { flex: 1; }
+  .bes-title { font-family: 'Lora', serif; font-size: 1rem; font-weight: 600; color: var(--white); margin-bottom: 0.25rem; }
+  .bes-sub { font-size: 13px; color: rgba(255,255,255,0.65); line-height: 1.5; }
+  .btn-bes {
+    flex-shrink: 0;
+    background: var(--amber);
+    color: var(--white);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 10px 18px;
+    border-radius: 100px;
+    border: none;
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: 'DM Sans', sans-serif;
+    transition: background 0.18s;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn-bes:hover { background: var(--amber-light); }
+
+  /* ── RETRY BUTTON ── */
+  .btn-retry {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: 1.5px solid var(--sage-pale);
+    color: var(--text-mid);
+    font-size: 14px;
+    padding: 11px 22px;
+    border-radius: 100px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.18s;
+    margin-top: 0.5rem;
+  }
+  .btn-retry:hover { border-color: var(--forest-light); color: var(--forest); }
+
+  /* ── SHARE ROW ── */
+  .share-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
+    justify-content: center;
+  }
+  .btn-share {
+    background: var(--sage-pale);
+    color: var(--forest-mid);
+    font-size: 14px;
+    padding: 10px 20px;
+    border-radius: 100px;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.18s;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 500;
+  }
+  .btn-share:hover { background: var(--sage); color: var(--forest); }
+
+  /* ── FOOTER ── */
+  .footer {
+    margin-top: 3rem;
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.8;
+  }
+  .footer a { color: var(--forest-light); text-decoration: none; }
+
+  /* ── TRANSITIONS ── */
+  .fade-out { animation: fadeOut 0.3s ease forwards; }
+  @keyframes fadeOut { to { opacity: 0; transform: translateY(-12px); } }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .welcome-card, .question-card, .result-hero, .tips-card, .breakdown-card { padding: 2rem 1.5rem; }
+    .score-btn .score-label { display: none; }
+    .score-btn .score-num { font-size: 1.1rem; }
+    .bes-banner { flex-direction: column; text-align: center; }
+    .share-row { justify-content: center; }
+  }
+
+  /* ── SVG STREET ILLUSTRATION ── */
+  .street-svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* ── ANIMATED DOTS (loading state) ── */
+  @keyframes blink { 0%,100%{opacity:.3} 50%{opacity:1} }
+</style>
+</head>
+<body>
+
+<div class="progress-wrap"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
+
+<div class="app">
+  <header class="site-header" id="siteHeader">
+    <a class="logo-mark" href="#">
+      <div class="logo-circle">🌿</div>
+      <span>How Wild Is Your Street?</span>
+    </a>
+    <span class="step-counter" id="stepCounter">British Ecological Society · 2026</span>
+  </header>
+
+  <main id="mainContent"></main>
+
+  <footer class="footer">
+    <p>A community ecology engagement project · University of Huddersfield</p>
+    <p>Aligned with <a href="https://www.britishecologicalsociety.org" target="_blank">British Ecological Society</a> Outreach & Engagement Grant 2026</p>
+  </footer>
+</div>
+
+<script>
+const questions = [
+  { icon: "🌳", text: "Do you have any plants, flowers, trees, or green spaces directly outside your home or on your street?", purpose: "Measures basic urban greenery presence", labels: ["No plants at all","Very little greenery","Some plants","Quite a lot","Abundant greenery"] },
+  { icon: "🦋", text: "How often do you see birds, bees, butterflies, or insects around your street or garden?", purpose: "Indicates biodiversity visibility", labels: ["Never","Rarely","Sometimes","Often","Very frequently"] },
+  { icon: "💧", text: "Does your street have areas where rainwater can naturally drain into soil or grass instead of concrete?", purpose: "Assesses ecological drainage and flood resilience", labels: ["No natural drainage","Very little","Some areas","Quite a few","Lots of drainage areas"] },
+  { icon: "🏡", text: "Do residents on your street actively maintain plants, gardens, or shared green spaces?", purpose: "Measures community ecological participation", labels: ["Not at all","Very few do","Some residents","Most residents","Everyone does"] },
+  { icon: "🌲", text: "Are there trees on your street that provide shade or habitat for wildlife?", purpose: "Evaluates tree coverage and ecological value", labels: ["No trees","1–2 trees","A few trees","Several trees","Many large trees"] },
+  { icon: "🪨", text: "How much of your street is covered by concrete, paving, or tarmac compared to natural surfaces?", purpose: "Identifies urban heat and habitat reduction risks", labels: ["Almost all hard surface","Mostly paved","Half and half","Mostly natural","Almost all natural"] },
+  { icon: "🐝", text: "Do you or your neighbours take actions to support wildlife — bird feeders, pollinator plants, avoiding pesticides?", purpose: "Measures ecological behaviour and awareness", labels: ["No actions at all","Very few actions","Some actions","Quite a few","Many eco-actions"] },
+  { icon: "✨", text: "How clean is your street in terms of litter, waste, and pollution?", purpose: "Connects environmental cleanliness with ecology", labels: ["Very polluted","Some litter","Reasonably clean","Mostly clean","Very clean"] },
+  { icon: "🚶", text: "Do you feel your street encourages people to spend time outdoors and connect with nature?", purpose: "Measures ecological wellbeing and liveability", labels: ["Not at all","Very little","Somewhat","Quite a lot","Very much so"] },
+  { icon: "🌱", text: "Would you be interested in simple actions to make your street greener and more wildlife-friendly?", purpose: "Measures willingness for behavioural change", labels: ["Not interested","Slightly interested","Somewhat interested","Very interested","Extremely keen!"] }
+];
+
+const ratings = [
+  { min: 0,  max: 10, label: "Concrete Zone",          desc: "Your street is mostly hard surfaces with little room for nature — but every small change makes a difference. Even one window box can attract pollinators!", color: "#b45309", bg: "#fef3c7" },
+  { min: 11, max: 20, label: "Emerging Nature Street",  desc: "There are signs of nature on your street, but plenty of room to grow. Small actions by a few neighbours could unlock real ecological potential here.", color: "#2d5a2d", bg: "#f0fdf4" },
+  { min: 21, max: 30, label: "Wildlife-Friendly Street", desc: "Your street is doing well for urban ecology! Nature is present and valued. A few targeted actions could make it even richer for local wildlife.", color: "#166534", bg: "#d1fae5" },
+  { min: 31, max: 40, label: "Urban Nature Champion",   desc: "Outstanding! Your street is a genuine urban nature haven. You're an example for the neighbourhood — share what you've got and inspire others!", color: "#14532d", bg: "#a7f3d0" }
+];
+
+const allTips = [
+  { icon: "🌸", text: "Plant pollinator-friendly flowers like lavender, foxglove, or wildflowers" },
+  { icon: "🚫", text: "Reduce pesticide use and try natural pest deterrents instead" },
+  { icon: "🐦", text: "Add bird feeders, nest boxes, or a birdbath to your garden or balcony" },
+  { icon: "🧹", text: "Join or organise a local street litter pick-up event" },
+  { icon: "🌳", text: "Campaign for new street trees through your local council" },
+  { icon: "🟩", text: "Create a mini wildflower patch in a corner of your garden or verge" },
+  { icon: "🧱", text: "Replace hard paving with gravel, permeable paving, or plants" },
+  { icon: "🤝", text: "Start or join a community garden or green space group" },
+  { icon: "🦔", text: "Leave a small gap in your fence for hedgehog corridors" },
+  { icon: "🪴", text: "Grow climbing plants on walls to create insect and bird habitat" },
+  { icon: "🌧️", text: "Install a water butt to collect rainwater for your garden" },
+  { icon: "📢", text: "Encourage your neighbours to take part in the 30-Day Wild challenge" }
+];
+
+let answers = new Array(10).fill(null);
+let current = -1; // -1 = welcome screen
+
+function getRating(score) {
+  return ratings.find(r => score >= r.min && score <= r.max) || ratings[0];
+}
+
+function getTips(score, answers) {
+  let tips = [];
+  if (answers[1] <= 1) tips.push(allTips[2]); // low biodiversity → bird feeders
+  if (answers[5] <= 1) tips.push(allTips[6]); // lots of concrete → reduce paving
+  if (answers[6] <= 1) tips.push(allTips[1]); // no eco actions → pesticides
+  if (answers[3] <= 1) tips.push(allTips[7]); // no community → community garden
+  tips.push(allTips[0], allTips[3], allTips[4]);
+  if (score < 20) tips.push(allTips[9], allTips[8]);
+  const seen = new Set();
+  return tips.filter(t => { if (seen.has(t.text)) return false; seen.add(t.text); return true; }).slice(0, 6);
+}
+
+function setProgress(pct) {
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+function setCounter(text) {
+  document.getElementById('stepCounter').textContent = text;
+}
+
+function transition(fn) {
+  const el = document.getElementById('mainContent');
+  el.classList.add('fade-out');
+  setTimeout(() => { el.classList.remove('fade-out'); fn(); }, 280);
+}
+
+function renderWelcome() {
+  current = -1;
+  setProgress(0);
+  setCounter('British Ecological Society · 2026');
+  document.getElementById('mainContent').innerHTML = `
+    <div class="screen">
+      <div class="welcome-art">
+        <svg class="street-svg" viewBox="0 0 660 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- Sky gradient -->
+          <defs>
+            <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#d4e9cf" stop-opacity="0.6"/>
+              <stop offset="100%" stop-color="#f7f4ec" stop-opacity="0.2"/>
+            </linearGradient>
+          </defs>
+          <rect width="660" height="200" fill="url(#skyG)" rx="16"/>
+          <!-- Ground -->
+          <rect y="155" width="660" height="45" fill="#6b4226" rx="0" opacity="0.08"/>
+          <rect y="162" width="660" height="12" fill="#888" opacity="0.12"/>
+          <!-- Houses -->
+          <rect x="30" y="90" width="80" height="70" fill="#fff" rx="4" stroke="#a8c9a0" stroke-width="1.5"/>
+          <polygon points="30,90 70,55 110,90" fill="#4a8a56"/>
+          <rect x="53" y="120" width="18" height="40" fill="#c8872a" rx="2"/>
+          <rect x="38" y="100" width="18" height="16" fill="#d4e9cf" rx="2"/>
+          <rect x="78" y="100" width="18" height="16" fill="#d4e9cf" rx="2"/>
+          <!-- Tree 1 -->
+          <rect x="135" y="130" width="8" height="30" fill="#6b4226" rx="2"/>
+          <ellipse cx="139" cy="110" rx="22" ry="28" fill="#4a8a56" opacity="0.9"/>
+          <ellipse cx="150" cy="115" rx="16" ry="22" fill="#2e5c36" opacity="0.5"/>
+          <!-- House 2 -->
+          <rect x="180" y="95" width="75" height="65" fill="#fff" rx="4" stroke="#a8c9a0" stroke-width="1.5"/>
+          <polygon points="180,95 218,62 255,95" fill="#6aaa74"/>
+          <rect x="200" y="125" width="16" height="35" fill="#c8872a" rx="2"/>
+          <rect x="186" y="106" width="16" height="14" fill="#d4e9cf" rx="2"/>
+          <rect x="230" y="106" width="16" height="14" fill="#d4e9cf" rx="2"/>
+          <!-- Flower patch -->
+          <ellipse cx="167" cy="155" rx="12" ry="6" fill="#a8c9a0" opacity="0.6"/>
+          <circle cx="162" cy="150" r="4" fill="#e8a84e" opacity="0.9"/>
+          <circle cx="170" cy="148" r="3" fill="#f7f4ec" opacity="0.9"/>
+          <circle cx="166" cy="154" r="3" fill="#c97d2a" opacity="0.8"/>
+          <!-- Tree 2 (big) -->
+          <rect x="280" y="115" width="10" height="45" fill="#6b4226" rx="2"/>
+          <ellipse cx="285" cy="90" rx="32" ry="38" fill="#2e5c36" opacity="0.9"/>
+          <ellipse cx="298" cy="96" rx="22" ry="28" fill="#4a8a56" opacity="0.6"/>
+          <!-- Birds -->
+          <path d="M340 60 Q345 55 350 60" stroke="#2e5c36" stroke-width="1.5" fill="none" opacity="0.7"/>
+          <path d="M356 50 Q361 45 366 50" stroke="#2e5c36" stroke-width="1.5" fill="none" opacity="0.7"/>
+          <!-- House 3 -->
+          <rect x="340" y="85" width="90" height="75" fill="#fff" rx="4" stroke="#a8c9a0" stroke-width="1.5"/>
+          <polygon points="340,85 385,50 430,85" fill="#4a8a56"/>
+          <rect x="367" y="120" width="20" height="40" fill="#c8872a" rx="2"/>
+          <rect x="348" y="97" width="18" height="16" fill="#d4e9cf" rx="2"/>
+          <rect x="398" y="97" width="18" height="16" fill="#d4e9cf" rx="2"/>
+          <!-- Bee -->
+          <ellipse cx="460" cy="80" rx="6" ry="4" fill="#e8a84e"/>
+          <ellipse cx="466" cy="80" rx="3" ry="3.5" fill="#fff" opacity="0.7"/>
+          <line x1="458" y1="76" x2="458" y2="72" stroke="#6b4226" stroke-width="1"/>
+          <line x1="462" y1="75" x2="463" y2="71" stroke="#6b4226" stroke-width="1"/>
+          <!-- Tree 3 -->
+          <rect x="455" y="125" width="8" height="35" fill="#6b4226" rx="2"/>
+          <ellipse cx="459" cy="105" rx="26" ry="30" fill="#4a8a56" opacity="0.85"/>
+          <!-- House 4 -->
+          <rect x="500" y="90" width="80" height="70" fill="#fff" rx="4" stroke="#a8c9a0" stroke-width="1.5"/>
+          <polygon points="500,90 540,58 580,90" fill="#6aaa74"/>
+          <rect x="523" y="120" width="16" height="40" fill="#c8872a" rx="2"/>
+          <rect x="507" y="100" width="16" height="14" fill="#d4e9cf" rx="2"/>
+          <rect x="551" y="100" width="16" height="14" fill="#d4e9cf" rx="2"/>
+          <!-- Butterfly -->
+          <path d="M610 100 Q618 90 622 100 Q618 108 610 100Z" fill="#c97d2a" opacity="0.7"/>
+          <path d="M622 100 Q630 90 634 100 Q630 108 622 100Z" fill="#c97d2a" opacity="0.7"/>
+          <line x1="622" y1="95" x2="622" y2="106" stroke="#6b4226" stroke-width="1"/>
+        </svg>
+      </div>
+
+      <div class="welcome-card">
+        <p class="welcome-eyebrow">Community Ecology Survey</p>
+        <h1 class="welcome-title">How <em>Wild</em> Is<br>Your Street?</h1>
+        <p class="welcome-body">10 simple questions to discover your street's ecological health — and what you can do to make it wilder. Takes about 2 minutes.</p>
+        <div class="meta-chips">
+          <span class="chip">🌿 10 questions</span>
+          <span class="chip">⏱ 2 minutes</span>
+          <span class="chip">📍 Your local area</span>
+          <span class="chip">🆓 Free & anonymous</span>
+        </div>
+        <button class="btn-primary" onclick="startSurvey()">
+          Start your survey <span class="btn-arrow">→</span>
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function startSurvey() {
+  answers = new Array(10).fill(null);
+  transition(() => renderQuestion(0));
+}
+
+function renderQuestion(idx) {
+  current = idx;
+  const q = questions[idx];
+  const totalScore = answers.reduce((s, a) => s + (a || 0), 0);
+  const answered = answers.filter(a => a !== null).length;
+  setProgress(((idx + 1) / 10) * 100);
+  setCounter(`Question ${idx + 1} of 10`);
+
+  const scoreLabels = ["0\nNot at all", "1\nVery little", "2\nSomewhat", "3\nQuite a lot", "4\nVery much"];
+
+  document.getElementById('mainContent').innerHTML = `
+    <div class="screen">
+      <div class="question-card">
+        <p class="q-number">Question ${idx + 1} of 10</p>
+        <span class="q-icon">${q.icon}</span>
+        <h2 class="q-text">${q.text}</h2>
+        <p class="q-purpose">${q.purpose}</p>
+
+        <div class="slider-options" id="scoreButtons">
+          ${[0,1,2,3,4].map(v => `
+            <button class="score-btn${answers[idx] === v ? ' selected' : ''}" onclick="selectScore(${v})" data-val="${v}">
+              <span class="score-num">${v}</span>
+              <span class="score-label">${q.labels[v]}</span>
+            </button>
+          `).join('')}
+        </div>
+
+        ${answered > 0 ? `
+        <div class="running-score">
+          <span class="rs-label">Running score (${answered} answered)</span>
+          <span class="rs-val">${totalScore} / ${answered * 4}</span>
+        </div>` : ''}
+
+        <div class="q-nav">
+          ${idx > 0 ? `<button class="btn-back" onclick="goBack()">← Back</button>` : ''}
+          <button class="btn-next" id="nextBtn" onclick="goNext()" ${answers[idx] === null ? 'disabled' : ''}>
+            ${idx === 9 ? '🌿 See My Results' : 'Next question →'}
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function selectScore(val) {
+  answers[current] = val;
+  document.querySelectorAll('.score-btn').forEach(b => b.classList.remove('selected'));
+  document.querySelector(`.score-btn[data-val="${val}"]`).classList.add('selected');
+  document.getElementById('nextBtn').disabled = false;
+}
+
+function goNext() {
+  if (answers[current] === null) return;
+  if (current < 9) {
+    transition(() => renderQuestion(current + 1));
+  } else {
+    transition(() => renderResults());
+  }
+}
+
+function goBack() {
+  if (current > 0) transition(() => renderQuestion(current - 1));
+  else transition(() => renderWelcome());
+}
+
+function animateCount(el, target, duration) {
+  let start = 0;
+  const step = Math.ceil(duration / target);
+  const timer = setInterval(() => {
+    start = Math.min(start + 1, target);
+    el.textContent = start;
+    if (start >= target) clearInterval(timer);
+  }, step);
+}
+
+function renderResults() {
+  current = 10;
+  setProgress(100);
+  setCounter('Your Results');
+  const total = answers.reduce((s, a) => s + (a || 0), 0);
+  const rating = getRating(total);
+  const tips = getTips(total, answers);
+  const pct = Math.round((total / 40) * 100);
+
+  document.getElementById('mainContent').innerHTML = `
+    <div class="screen">
+      <div class="result-hero">
+        <span class="result-badge">Your Ecology Score</span>
+        <div class="score-ring-wrap">
+          <svg width="160" height="160" viewBox="0 0 160 160">
+            <circle cx="80" cy="80" r="66" fill="none" stroke="${rating.bg}" stroke-width="14"/>
+            <circle cx="80" cy="80" r="66" fill="none" stroke="${rating.color}" stroke-width="14"
+              stroke-dasharray="${2 * Math.PI * 66}"
+              stroke-dashoffset="${2 * Math.PI * 66 * (1 - pct/100)}"
+              stroke-linecap="round"
+              style="transition: stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1) 0.2s"/>
+          </svg>
+          <div class="score-center">
+            <span class="score-big" id="scoreNum">0</span>
+            <span class="score-denom">out of 40</span>
+          </div>
+        </div>
+        <h2 class="result-rating">${rating.label}</h2>
+        <p class="result-sub">${rating.desc}</p>
+
+        <div class="share-row">
+          <button class="btn-share" onclick="shareResult(${total}, '${rating.label}')">
+            📤 Share result
+          </button>
+          <button class="btn-share" onclick="window.print()">
+            🖨️ Print report
+          </button>
+        </div>
+      </div>
+
+      <div class="tips-card">
+        <h3 class="tips-title">🌱 Your personalised action plan</h3>
+        <div class="tips-grid">
+          ${tips.map(t => `
+            <div class="tip-item">
+              <span class="tip-icon">${t.icon}</span>
+              <span class="tip-text">${t.text}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="breakdown-card">
+        <h3 class="breakdown-title">📊 How you scored across each area</h3>
+        ${questions.map((q, i) => `
+          <div class="breakdown-row">
+            <div class="breakdown-label">
+              <span>${q.icon} ${q.text.substring(0, 52)}…</span>
+              <span style="font-weight:500; color:var(--forest)">${answers[i]}/4</span>
+            </div>
+            <div class="breakdown-bar-bg">
+              <div class="breakdown-bar-fill" id="bar${i}" style="width:0%"></div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="bes-banner">
+        <div class="bes-text">
+          <p class="bes-title">This survey is part of the BES Outreach Grant 2026</p>
+          <p class="bes-sub">University of Huddersfield · Community Ecology Engagement Project · Kirklees, West Yorkshire</p>
+        </div>
+        <a href="https://www.britishecologicalsociety.org" target="_blank" class="btn-bes">Learn more →</a>
+      </div>
+
+      <div style="text-align:center">
+        <button class="btn-retry" onclick="transition(() => renderWelcome())">↩ Retake the survey</button>
+      </div>
+    </div>
+  `;
+
+  // Animate score counter
+  setTimeout(() => {
+    const el = document.getElementById('scoreNum');
+    if (el) animateCount(el, total, 900);
+  }, 300);
+
+  // Animate bars
+  setTimeout(() => {
+    answers.forEach((a, i) => {
+      const bar = document.getElementById('bar' + i);
+      if (bar) bar.style.width = Math.round((a / 4) * 100) + '%';
+    });
+  }, 400);
+}
+
+function shareResult(score, label) {
+  const text = `🌿 I scored ${score}/40 on the "How Wild Is Your Street?" ecology survey — I'm a "${label}"! Take the survey too: ${window.location.href}`;
+  if (navigator.share) {
+    navigator.share({ title: 'How Wild Is Your Street?', text });
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => alert('Result copied to clipboard! Share it with your neighbours 🌿'));
+  }
+}
+
+// Init
+renderWelcome();
+</script>
+</body>
+</html>
